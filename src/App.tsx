@@ -48,7 +48,15 @@ function useReveal() {
       { threshold: 0.1, rootMargin: '0px 0px -60px 0px' },
     )
     els.forEach((el) => io.observe(el))
-    return () => io.disconnect()
+    const fallback = window.setTimeout(() => {
+      document.querySelectorAll('.reveal:not(.is-visible)').forEach((el) => {
+        if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('is-visible')
+      })
+    }, 1200)
+    return () => {
+      io.disconnect()
+      window.clearTimeout(fallback)
+    }
   }, [])
 }
 
@@ -704,6 +712,12 @@ function MobileBar({ onBook }: { onBook: () => void }) {
 export default function App() {
   const [booking, setBooking] = useState<{ open: boolean; service?: string }>({ open: false })
   useReveal()
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('book')) {
+      setBooking({ open: true })
+    }
+  }, [])
 
   return (
     <div className="min-h-screen bg-cream">
